@@ -5,12 +5,16 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.16**
+Current version: **1.2.17**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.17**
+
+- Shorter trail strokes, so there is more space between them (setting trailStrokeLength)
+
 **1.2.16**
 
 - History trail: each stroke follows the track of the aircraft (45 degrees off it), instead of always the same slant on the screen
@@ -26,10 +30,6 @@ Current version: **1.2.16**
 **1.2.13**
 
 - ASP list: a - and + behind every speed. 220 - = 220 or less, shown as 22- in the tag; + = or more (22+). Shown on your screen only
-
-**1.2.12**
-
-- The remark was shown twice in the hovered tag; now only on its own line
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -140,6 +140,7 @@ The colours and options of the VATUK style are in the `vatuk: {` part of the set
 | `blipInAirspace` | `'#F0E830'` | filled position symbol of an aircraft in your airspace that you have not assumed |
 | `blip` | `'#FFFFFF'` | filled position symbol of the other aircraft, and of any aircraft whose tag is under the cursor |
 | `trail` | `'#E8A300'` | history trail (short diagonal strokes) |
+| `trailStrokeLength` | `4` | length of each trail stroke in pixels; shorter = more space between them |
 | `speedInTens` | `false` | ground speed as G253 (NODE); true = G25 (tens of knots) |
 | `groundDepBg` | `'#2832C8'` | vSMR: departures on the ground, white text on blue |
 | `groundArrBg` | `'#5A3420'` | vSMR: arrivals on the ground, white text on orange-brown |

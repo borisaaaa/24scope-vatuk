@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.16
+// @version      1.2.17
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,8 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.17
+// - Shorter trail strokes, so there is more space between them (setting trailStrokeLength)
 // 1.2.16
 // - History trail: each stroke follows the track of the aircraft (45 degrees off it), instead of always the same slant on the screen
 // 1.2.15
@@ -115,6 +117,7 @@
       blipInAirspace: '#F0E830',  // filled position symbol of an aircraft in your airspace that you have not assumed
       blip: '#FFFFFF',            // filled position symbol of the other aircraft, and of any aircraft whose tag is under the cursor
       trail: '#E8A300',           // history trail (short diagonal strokes)
+      trailStrokeLength: 4,       // length of each trail stroke in pixels; shorter = more space between them
       speedInTens: false,         // ground speed as G253 (NODE); true = G25 (tens of knots)
       groundDepBg: '#2832C8',     // vSMR: departures on the ground, white text on blue
       groundArrBg: '#5A3420',     // vSMR: arrivals on the ground, white text on orange-brown
@@ -1104,7 +1107,7 @@
       begin.call(ctx);
       // Each stroke lies 45 degrees off the track (taken from the neighbouring dots), so it is always the
       // same diagonal seen from the aircraft, whatever its direction. A lone dot gets a plain "/".
-      const L = 2.8, c = Math.SQRT1_2;
+      const L = (V.trailStrokeLength || 4) / 2, c = Math.SQRT1_2;
       dots.forEach(([x, y], i) => {
         const o = dots[i + 1] || dots[i - 1];
         let ux = 1, uy = 0;
