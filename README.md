@@ -5,34 +5,31 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.9**
+Current version: **1.2.15**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
-**1.2.9**
+**1.2.15**
 
-- QDM shows 360 instead of 000 for north
-- Tags 24Scope hides stay visible for aircraft that are yours or in a handoff (for example after establishing on the ILS); the console says why 24Scope hid a tag
+- The scratchpad no longer shows twice in the hovered tag (24Scope has it in a second item as well)
 
-**1.2.8**
+**1.2.14**
 
-- Direct-to fix in the tag: always the fix 24Scope itself shows, hovered or not (no more switching between your fix and another controller's)
+- ASP list as in EuroScope: the - on the left of each speed and the + on the right
 
-**1.2.7**
+**1.2.13**
 
-- A QDM line that stays is now made with Alt + double-click instead of Shift, so push-to-talk on Shift does not leave lines behind (setting qdmKeepKey)
+- ASP list: a - and + behind every speed. 220 - = 220 or less, shown as 22- in the tag; + = or more (22+). Shown on your screen only
 
-**1.2.6**
+**1.2.12**
 
-- Transition altitude 3000 ft and transition level FL040: below FL040 levels show as an altitude (A35), also in the CFL / XFL list; a climbing aircraft shows a flight level from 3000 ft
-- Ground tag text the same size as the airborne tags (groundTagFontScale 1.0)
+- The remark was shown twice in the hovered tag; now only on its own line
 
-**1.2.5**
+**1.2.11**
 
-- Levels in the tag written the same way as in the CFL list: an altitude (A25) only below 3000 ft, from 3000 ft a flight level (030)
-- The G item shows the aircraft's IAS again instead of the ground speed
+- Ground tags: departures show callsign and type; arrivals callsign, stand (STD while none is set) and type
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -145,13 +142,14 @@ The colours and options of the VATUK style are in the `vatuk: {` part of the set
 | `trail` | `'#E8A300'` | history trail (short diagonal strokes) |
 | `speedInTens` | `false` | ground speed as G253 (NODE); true = G25 (tens of knots) |
 | `groundDepBg` | `'#2832C8'` | vSMR: departures on the ground, white text on blue |
-| `groundArrBg` | `'#AA3232'` | vSMR: arrivals on the ground, white text on red |
+| `groundArrBg` | `'#5A3420'` | vSMR: arrivals on the ground, white text on orange-brown |
 | `groundText` | `'#FFFFFF'` |  |
 | `groundIcon` | `'#FFF249'` | vSMR: yellow aircraft icons on the ground (turn on 'aircraft icons' in 24Scope's radar settings) |
 | `sectorLines` | `'#5A5A5A'` | dashed sector lines |
 | `popupRows` | `11` | rows in the menus and value lists before they scroll (the Dutch style uses popupRows) |
 | `groundTagFontScale` | `1.0` | text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale) |
 | `keepOwnTags` | `true` | tags 24Scope hides stay visible for aircraft that are yours or in a handoff |
+| `speedPlusMinus` | `true` | "-" and "+" behind the speeds in the ASP list: 22- = 220 or less, 22+ = 220 or more (shown on your screen only) |
 | `tagScroll` | `false` | false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual |
 | `toolColor` | `'#A0A0A0'` | heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels |
 | `toolDash` | `[3, 4]` |  |

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.9
+// @version      1.2.15
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,18 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.15
+// - The scratchpad no longer shows twice in the hovered tag (24Scope has it in a second item as well)
+// 1.2.14
+// - ASP list as in EuroScope: the - on the left of each speed and the + on the right
+// 1.2.13
+// - ASP list: a - and + behind every speed. 220 - = 220 or less, shown as 22- in the tag; + = or more (22+). Shown on your screen only
+// 1.2.12
+// - The remark was shown twice in the hovered tag; now only on its own line
+// 1.2.11
+// - Ground tags: departures show callsign and type; arrivals callsign, stand (STD while none is set) and type
+// 1.2.10
+// - Arrivals on the ground: orange-brown tag box instead of red
 // 1.2.9
 // - QDM shows 360 instead of 000 for north
 // - Tags 24Scope hides stay visible for aircraft that are yours or in a handoff (for example after establishing on the ILS); the console says why 24Scope hid a tag
@@ -103,13 +115,14 @@
       trail: '#E8A300',           // history trail (short diagonal strokes)
       speedInTens: false,         // ground speed as G253 (NODE); true = G25 (tens of knots)
       groundDepBg: '#2832C8',     // vSMR: departures on the ground, white text on blue
-      groundArrBg: '#AA3232',     // vSMR: arrivals on the ground, white text on red
+      groundArrBg: '#5A3420',     // vSMR: arrivals on the ground, white text on orange-brown
       groundText: '#FFFFFF',
       groundIcon: '#FFF249',      // vSMR: yellow aircraft icons on the ground (turn on 'aircraft icons' in 24Scope's radar settings)
       sectorLines: '#5A5A5A',     // dashed sector lines
       popupRows: 11,              // rows in the menus and value lists before they scroll (the Dutch style uses popupRows)
       groundTagFontScale: 1.0,    // text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale)
       keepOwnTags: true,          // tags 24Scope hides stay visible for aircraft that are yours or in a handoff
+      speedPlusMinus: true,       // "-" and "+" behind the speeds in the ASP list: 22- = 220 or less, 22+ = 220 or more (shown on your screen only)
       tagScroll: false,           // false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual
       toolColor: '#A0A0A0',       // heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels
       toolDash: [3, 4],
@@ -270,6 +283,13 @@
       background: #FFFFFF !important; color: #000000 !important; }
     .tag-popup[data-es-values] > .es-vlabel { color: #F0F0F0; border-top-color: #4A4A4A; }
     .tag-popup input { background: #1C1C1C !important; border: 1px solid #787878 !important; color: #FFFFFF !important; }
+    /* ASP list: "- 220 +", the minus at the left edge and the plus at the right edge of each row. */
+    .tag-popup[data-es-asp] .item { position: relative !important; }
+    .tag-popup .es-pm-btn { position: absolute; top: 0; bottom: 0; width: 14px; display: flex; align-items: center;
+      justify-content: center; font-style: normal; cursor: pointer; }
+    .tag-popup .es-pm-btn[data-pm="-"] { left: 1px; }
+    .tag-popup .es-pm-btn[data-pm="+"] { right: 1px; }
+    .tag-popup .es-pm-btn:hover { background: #3D7994; color: #FFFFFF; }
   `;
 
   const EUROSCOPE_CSS = `
@@ -574,18 +594,26 @@
     }
     if (hdg.text) row4.push(hdg);
     const asp = take('assigned_speed');
-    if (cd.assignedSpeed > 0) row4.push({ ...(asp || { id: 'assigned_speed' }), text: pad(cd.assignedSpeed / 10, 2), dim: false });
+    if (cd.assignedSpeed > 0) {
+      const sm = window.__spdMark.get(callsignOf(a));
+      const mark = sm && sm.v === cd.assignedSpeed ? sm.m : '';
+      row4.push({ ...(asp || { id: 'assigned_speed' }), text: pad(cd.assignedSpeed / 10, 2) + mark, dim: false });
+    }
     else if (detail) row4.push({ id: 'assigned_speed', text: 'ASP' });
     if (cd.clearedToLand) row4.push({ id: 'cleared_to_land', text: 'CTL', color: SETTINGS.ctlColor });
     else if (detail && mine) row4.push({ id: 'cleared_to_land', text: 'LND', color: SETTINGS.lndColor });
 
     const rows = [row1, row2, row3];
     if (row4.length) rows.push(row4);
+    const rawRmk = take('remark');
+    const rmk = dotRemark(rawRmk);   // taken first, so it is not added to line 3 as well
+    // 24Scope can carry the scratchpad in more than one item; none of them goes on line 3.
+    const rmkText = shown(rawRmk) ? String(rawRmk.text).replace(/^[\/\\.]/, '') : null;
+    const isRemark = (id, fld) => /remark|scratch/i.test(id) || (rmkText && String(fld.text).replace(/^[\/\\.]/, '') === rmkText);
     if (detail) {
       row3.push({ id: 'aircraft_type', text: typeOf(a, h) });
-      for (const [id, fld] of f) if (!used.has(id) && shown(fld) && (!fld.dim || ph)) row3.push(fld);
+      for (const [id, fld] of f) if (!used.has(id) && shown(fld) && (!fld.dim || ph) && !isRemark(id, fld)) row3.push(fld);
     }
-    const rmk = dotRemark(take('remark'));
     if (shown(rmk) && !rmk.dim) rows.push([rmk]);
     return { indicators, rows };
   }
@@ -593,8 +621,8 @@
   const lastDirect = new Map();   // playername -> last direct-to fix 24Scope showed in its own tag item
   function vatukTL() { return (V.transitionLevel || 40) * 100; }
 
-  // vSMR-style ground tag (VATUK default profile): white text on a coloured box.
-  //    departure (blue): callsign / type, SID, wake        arrival (red): callsign / stand, type
+  // vSMR-style ground tag: white text on a coloured box.
+  //    departure (blue): callsign / type        arrival (orange-brown): callsign / stand (STD while none), type
   function buildVatukGround(tag, native, h) {
     const a = tag.aircraft, cd = a.controllerData || {};
     const f = nativeMap(native);
@@ -604,21 +632,14 @@
     const w = (fld, id, text) => fld || text ? { ...(fld || { id }), ...(text != null ? { text: String(text) } : {}), dim: false, color: W } : null;
     const callsign = w(f.get('callsign'), 'callsign', (f.get('callsign') || {}).text || callsignOf(a));
     const type = w(f.get('aircraft_type'), 'aircraft_type', (f.get('aircraft_type') || {}).text || typeOf(a, h));
+    // Departures: callsign / type. Arrivals: callsign / stand (STD while none is set) and type.
     const row2 = [];
-    if (dep) {
-      const dl = cd.departureListData || {};
-      row2.push(type);
-      if (dl.sid) row2.push(w(f.get('sid'), 'sid', dl.sid));
-      else if (tag.expanded && shown(f.get('sid'))) row2.push(f.get('sid'));
-      const wake = f.get('wake_turbulence_category');
-      if (shown(wake)) row2.push(w(wake, 'wake_turbulence_category'));
-    } else {
+    if (!dep) {
       const st = f.get('stand');
       const stand = (cd.arrivalListData && cd.arrivalListData.stand) || (shown(st) && !st.dim ? st.text : '');
-      if (stand) row2.push(w(st, 'stand', stand));
-      else if (tag.expanded && shown(st)) row2.push(st);
-      row2.push(type);
+      row2.push(w(st, 'stand', stand || 'STD'));
     }
+    row2.push(type);
     const rows = [[callsign], row2.filter(Boolean)];
     const rmk = dotRemark(f.get('remark'));
     if (shown(rmk) && !rmk.dim) rows.push([{ ...rmk, color: W }]);
@@ -1675,6 +1696,7 @@
   // CA is 24Scope's own ILS clearance renamed; VA gives the same clearance and remembers it as VA, so the tag
   // shows VA. Other controllers see 24Scope's ILS clearance either way.
   window.__caVa = window.__caVa || new Map();
+  window.__spdMark = window.__spdMark || new Map();   // callsign -> { v: speed, m: '-' | '+' | '' } (VATUK, local only)
   const VALUE_KIND = /^(.*\S)\s+(CFL|ASP|AHD|ARC|XFL)$/;
   const VALUE_LABEL = { CFL: 'CFL', ASP: 'ASP', AHD: 'AHDG', ARC: 'ARC', XFL: 'XFL' };
   const isValue = (t) => /^(A\d{2,3}|\d{2,3}|FL\d{2,3}|R\d{1,2})$/.test(t);
@@ -1702,6 +1724,34 @@
     }
     if (m) popup.__esKind = m[2];
     const callsign = popup.__esCallsign || (span ? span.textContent.trim() : '');
+    // VATUK: a "-" and "+" behind every speed in the ASP list. Click 220 for 220, its "-" for 220 or less (22- in
+    // the tag), its "+" for 220 or more (22+). 24Scope gets 220 either way; the - / + is kept on your screen only.
+    if (VATUK && V.speedPlusMinus !== false && (popup.__esKind || '') === 'ASP') {
+      if (!popup.hasAttribute('data-es-asp')) popup.setAttribute('data-es-asp', '');
+      for (const i of listItems) {
+        const t = (i.span ? i.span.textContent : i.text || '').trim();
+        if (!/^\d{2,3}$/.test(t)) continue;
+        // "-" on the left of the speed, "+" on the right (as <i>, so the speed stays the first <span>).
+        for (const sign of ['-', '+']) {
+          if (i.b.querySelector(`:scope > i.es-pm-btn[data-pm="${sign}"]`)) continue;
+          const el = document.createElement('i');
+          el.className = 'es-pm-btn';
+          el.setAttribute('data-pm', sign);
+          el.textContent = sign;
+          if (sign === '-') i.b.insertBefore(el, i.b.firstChild); else i.b.appendChild(el);
+        }
+        if (!i.b.__esPmHook) {
+          i.b.__esPmHook = true;
+          const note = (e) => {
+            const v = Number(((i.b.querySelector('span') || i.b).textContent || '').trim());
+            const btn = e.target && e.target.closest && e.target.closest('.es-pm-btn');
+            window.__spdMark.set(popup.__esCallsign || callsign, { v, m: btn ? btn.getAttribute('data-pm') : '' });
+          };
+          i.b.addEventListener('pointerdown', note, true);
+          i.b.addEventListener('click', note, true);
+        }
+      }
+    }
     // VATUK: levels below the transition level as an altitude (030 -> A30), as in the tag. Display only.
     if (VATUK && /^(CFL|XFL)$/.test(popup.__esKind || '')) {
       for (const i of listItems) {
