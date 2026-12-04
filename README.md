@@ -5,12 +5,16 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.17**
+Current version: **1.2.18**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.18**
+
+- Heading line (hold the AHDG field): light grey with long dashes, as in NODE; the heading actually flown as small dots
+
 **1.2.17**
 
 - Shorter trail strokes, so there is more space between them (setting trailStrokeLength)
@@ -26,10 +30,6 @@ Current version: **1.2.17**
 **1.2.14**
 
 - ASP list as in EuroScope: the - on the left of each speed and the + on the right
-
-**1.2.13**
-
-- ASP list: a - and + behind every speed. 220 - = 220 or less, shown as 22- in the tag; + = or more (22+). Shown on your screen only
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -141,6 +141,8 @@ The colours and options of the VATUK style are in the `vatuk: {` part of the set
 | `blip` | `'#FFFFFF'` | filled position symbol of the other aircraft, and of any aircraft whose tag is under the cursor |
 | `trail` | `'#E8A300'` | history trail (short diagonal strokes) |
 | `trailStrokeLength` | `4` | length of each trail stroke in pixels; shorter = more space between them |
+| `headingLineColor` | `'#E6E6E6'` | hold the AHDG field: the assigned heading as a light grey line with long dashes (the heading flown: small dots) |
+| `headingLineDash` | `[11, 6]` |  |
 | `speedInTens` | `false` | ground speed as G253 (NODE); true = G25 (tens of knots) |
 | `groundDepBg` | `'#2832C8'` | vSMR: departures on the ground, white text on blue |
 | `groundArrBg` | `'#5A3420'` | vSMR: arrivals on the ground, white text on orange-brown |
