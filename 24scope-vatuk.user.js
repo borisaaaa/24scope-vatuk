@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.8
+// @version      1.2.9
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,9 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.9
+// - QDM shows 360 instead of 000 for north
+// - Tags 24Scope hides stay visible for aircraft that are yours or in a handoff (for example after establishing on the ILS); the console says why 24Scope hid a tag
 // 1.2.8
 // - Direct-to fix in the tag: always the fix 24Scope itself shows, hovered or not (no more switching between your fix and another controller's)
 // 1.2.7
@@ -106,6 +109,7 @@
       sectorLines: '#5A5A5A',     // dashed sector lines
       popupRows: 11,              // rows in the menus and value lists before they scroll (the Dutch style uses popupRows)
       groundTagFontScale: 1.0,    // text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale)
+      keepOwnTags: true,          // tags 24Scope hides stay visible for aircraft that are yours or in a handoff
       tagScroll: false,           // false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual
       toolColor: '#A0A0A0',       // heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels
       toolDash: [3, 4],
@@ -976,8 +980,35 @@
           `let ${ac}=(window.__hdgRoute&&window.__hdgRoute())||(${hovered}??${sel}['value']);${ac}&&${ac}!==${own}&&${draw}(${ac});}`);
     }
 
+    // 10) Tags that 24Scope hides (it has two checks for that in its tag drawing) stay visible for an airborne
+    //     aircraft that is yours (assumed, preview-assumed) or in a handoff, so you can read the callsign during a
+    //     handover. The first time a tag is hidden, the console says which check did it (for bug reports).
+    if (VATUK && V.keepOwnTags !== false) {
+      apply('keep the tags of your own aircraft',
+        /(function [\w$]+\(([\w$]+)\)\{let \{ctx:[\w$]+\}=[\w$]+;if\([\w$]+===null\)return;)if\(([\w$]+)\(\2\['aircraft'\]\)\|\|([\w$]+)\(\2\['aircraft'\]\)\)\{\2\['layout'\]=null;return;\}/,
+        (m, head, tag, f1, f2) => `${head}{let __a=${tag}['aircraft'],__h1=${f1}(__a),__h2=!__h1&&${f2}(__a);` +
+          `if((__h1||__h2)&&!(window.__keepTag&&window.__keepTag(${tag},__h1?${f1}:${f2}))){${tag}['layout']=null;return;}}`);
+    }
+
     return { src, report };
   }
+  // Called for a tag 24Scope wants to hide: true keeps it.
+  const hiddenLogged = new Set();
+  window.__keepTag = (tag, why) => {
+    try {
+      const a = tag.aircraft;
+      if (!a || a.isOnGround) return false;
+      const mine = (tag.isAssumedByMe && tag.isAssumedByMe()) || window.__pv(a);
+      const cd = a.controllerData || {};
+      const keep = !!(mine || cd.handoffTo || (tag.situation && /notif|transfer|handoff/i.test(String(tag.situation))));
+      if (!hiddenLogged.has(a.playername)) {
+        hiddenLogged.add(a.playername);
+        console.info(LOG + ' 24Scope hides the tag of ' + callsignOf(a) + (keep ? ' (kept visible: yours or in a handoff)' : '') +
+          '; check: ' + String(why).replace(/\s+/g, ' ').slice(0, 300));
+      }
+      return keep;
+    } catch (e) { return false; }
+  };
 
   // ---------- Theme ----------
   function installTheme() {
@@ -1100,6 +1131,7 @@
         ax = (L.s.x + L.e.x) / 2; ay = (L.s.y + L.e.y) / 2 - 1; align = 'center';
       } else {
         text = text.replace(/[<>°]/g, '').trim();
+        if (/^0+$/.test(text)) text = '360';               // north is 360, as in EuroScope
         const atStart = Math.hypot(p.x - L.s.x, p.y - L.s.y) <= Math.hypot(p.x - L.e.x, p.y - L.e.y);
         const out = atStart ? -1 : 1;                        // direction away from the line
         const ox = ux * out, oy = uy * out;

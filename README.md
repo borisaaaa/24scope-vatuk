@@ -5,12 +5,17 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.8**
+Current version: **1.2.9**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.9**
+
+- QDM shows 360 instead of 000 for north
+- Tags 24Scope hides stay visible for aircraft that are yours or in a handoff (for example after establishing on the ILS); the console says why 24Scope hid a tag
+
 **1.2.8**
 
 - Direct-to fix in the tag: always the fix 24Scope itself shows, hovered or not (no more switching between your fix and another controller's)
@@ -28,11 +33,6 @@ Current version: **1.2.8**
 
 - Levels in the tag written the same way as in the CFL list: an altitude (A25) only below 3000 ft, from 3000 ft a flight level (030)
 - The G item shows the aircraft's IAS again instead of the ground speed
-
-**1.2.4**
-
-- Scrolling over a tag no longer changes the cleared level (setting tagScroll)
-- Ground tag text 1.08 times the tag font size (was 1.15)
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -151,6 +151,7 @@ The colours and options of the VATUK style are in the `vatuk: {` part of the set
 | `sectorLines` | `'#5A5A5A'` | dashed sector lines |
 | `popupRows` | `11` | rows in the menus and value lists before they scroll (the Dutch style uses popupRows) |
 | `groundTagFontScale` | `1.0` | text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale) |
+| `keepOwnTags` | `true` | tags 24Scope hides stay visible for aircraft that are yours or in a handoff |
 | `tagScroll` | `false` | false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual |
 | `toolColor` | `'#A0A0A0'` | heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels |
 | `toolDash` | `[3, 4]` |  |
