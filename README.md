@@ -2,15 +2,20 @@
 
 A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) look like the VATSIM UK NODE profile in EuroScope.
 
-**[Install the script](https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=1.2.4)** (you need Tampermonkey first, see below)
+**[Install the script](https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=1.2.5)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.4**
+Current version: **1.2.5**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.5**
+
+- Levels in the tag written the same way as in the CFL list: an altitude (A25) only below 3000 ft, from 3000 ft a flight level (030)
+- The G item shows the aircraft's IAS again instead of the ground speed
+
 **1.2.4**
 
 - Scrolling over a tag no longer changes the cleared level (setting tagScroll)
@@ -28,10 +33,6 @@ Current version: **1.2.4**
 **1.2.1**
 
 - QDM double-click and hold now works: it hooks into 24Scope's own double-click instead of copying the mouse clicks
-
-**1.2.0**
-
-- QDM as in EuroScope: double-click on the map and keep the button down on the second click, drag, let go and the line is gone
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -70,7 +71,7 @@ There is also a [Dutch vACC version](https://github.com/borisaaaa/24scope-dutch-
 
 1. Install Tampermonkey from https://www.tampermonkey.net or from the extension store of your browser.
 2. Chrome and Edge only: allow Tampermonkey to run scripts. Open the extensions page (`chrome://extensions` or `edge://extensions`), open the details of Tampermonkey and switch on **Allow user scripts**. If you do not see that switch, switch on **Developer mode** at the top of the extensions page instead. Without this step the script is installed but never runs.
-3. Click **[Install the script](https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=1.2.4)**. Tampermonkey opens a page with the script name and version.
+3. Click **[Install the script](https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=1.2.5)**. Tampermonkey opens a page with the script name and version.
 4. Click **Install**.
 5. Open https://24scope.zedruc.net, or reload the tab if it was already open.
 
@@ -135,7 +136,7 @@ The colours and options of the VATUK style are in the `vatuk: {` part of the set
 | `inAirspace` | `'#D2C6A8'` | tags inside your airspace that you have not assumed |
 | `other` | `'#9A9A9A'` | tags outside your airspace |
 | `level` | `'#E5A060'` | requested level (RFL, the cruise level from the flight plan) on line 2 |
-| `transitionFt` | `6000` | levels up to this show as an altitude (A60), above it as a flight level (070) |
+| `transitionFt` | `3000` | levels below this show as an altitude (A25), from it as a flight level (030), the same as 24Scope's CFL list |
 | `hoverBox` | `'#00007D'` | dark blue box behind the tag under the cursor |
 | `blipAssumed` | `'#8CE0B1'` | filled position symbol of an aircraft you have assumed |
 | `blipInAirspace` | `'#F0E830'` | filled position symbol of an aircraft in your airspace that you have not assumed |

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.4
+// @version      1.2.5
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,9 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.5
+// - Levels in the tag written the same way as in the CFL list: an altitude (A25) only below 3000 ft, from 3000 ft a flight level (030)
+// - The G item shows the aircraft's IAS again instead of the ground speed
 // 1.2.4
 // - Scrolling over a tag no longer changes the cleared level (setting tagScroll)
 // - Ground tag text 1.08 times the tag font size (was 1.15)
@@ -81,7 +84,7 @@
       inAirspace: '#D2C6A8',      // tags inside your airspace that you have not assumed
       other: '#9A9A9A',           // tags outside your airspace
       level: '#E5A060',           // requested level (RFL, the cruise level from the flight plan) on line 2
-      transitionFt: 6000,         // levels up to this show as an altitude (A60), above it as a flight level (070)
+      transitionFt: 3000,         // levels below this show as an altitude (A25), from it as a flight level (030), the same as 24Scope's CFL list
       hoverBox: '#00007D',        // dark blue box behind the tag under the cursor
       blipAssumed: '#8CE0B1',     // filled position symbol of an aircraft you have assumed
       blipInAirspace: '#F0E830',  // filled position symbol of an aircraft in your airspace that you have not assumed
@@ -512,7 +515,7 @@
 
     const vs = a.verticalSpeed || 0;
     used.add('vertical_speed');
-    const ukLevel = (ft) => ft <= (V.transitionFt || 6000) ? 'A' + Math.round(ft / 100) : pad(ft / 100, 3);
+    const ukLevel = (ft) => ft < (V.transitionFt || 3000) ? 'A' + Math.round(ft / 100) : pad(ft / 100, 3);
     const row2 = [{ ...(take('altitude') || { id: 'altitude' }), text: (vs > 0 ? '↑' : vs < 0 ? '↓' : ' ') + ' ' + ukLevel(a.altitude) }];
     // Requested level (RFL): the cruise level of the flight plan, in orange.
     const rfl = Number(fp.flightlevel || fp.flightLevel || fp.cruisingLevel || 0);
@@ -527,7 +530,7 @@
 
     const dest = String(fp.arriving || '');
     used.add('destination_aerodrome');
-    const gs = a.groundSpeed != null ? a.groundSpeed : (a.speed || 0);
+    const gs = a.speed || 0;   // the aircraft's speed as 24Scope gets it (IAS), not the ground speed
     const row3 = [{ ...(take('destination_aerodrome') || { id: 'destination_aerodrome' }), text: dest.slice(-2), dim: false },
       { ...(take('ground_speed') || { id: 'ground_speed' }), text: 'G' + (V.speedInTens ? pad(gs / 10, 2) : pad(gs, 3)) }];
     used.add('aircraft_type'); used.add('wake_turbulence_category'); used.add('heading');
