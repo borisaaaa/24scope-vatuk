@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.5
+// @version      1.2.7
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,11 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.7
+// - A QDM line that stays is now made with Alt + double-click instead of Shift, so push-to-talk on Shift does not leave lines behind (setting qdmKeepKey)
+// 1.2.6
+// - Transition altitude 3000 ft and transition level FL040: below FL040 levels show as an altitude (A35), also in the CFL / XFL list; a climbing aircraft shows a flight level from 3000 ft
+// - Ground tag text the same size as the airborne tags (groundTagFontScale 1.0)
 // 1.2.5
 // - Levels in the tag written the same way as in the CFL list: an altitude (A25) only below 3000 ft, from 3000 ft a flight level (030)
 // - The G item shows the aircraft's IAS again instead of the ground speed
@@ -84,7 +89,8 @@
       inAirspace: '#D2C6A8',      // tags inside your airspace that you have not assumed
       other: '#9A9A9A',           // tags outside your airspace
       level: '#E5A060',           // requested level (RFL, the cruise level from the flight plan) on line 2
-      transitionFt: 3000,         // levels below this show as an altitude (A25), from it as a flight level (030), the same as 24Scope's CFL list
+      transitionAlt: 3000,        // TA: a climbing aircraft above this shows a flight level
+      transitionLevel: 40,        // TL (FL040): below it levels show as an altitude (A35), from it as a flight level (040); also in the CFL / XFL list
       hoverBox: '#00007D',        // dark blue box behind the tag under the cursor
       blipAssumed: '#8CE0B1',     // filled position symbol of an aircraft you have assumed
       blipInAirspace: '#F0E830',  // filled position symbol of an aircraft in your airspace that you have not assumed
@@ -97,11 +103,12 @@
       groundIcon: '#FFF249',      // vSMR: yellow aircraft icons on the ground (turn on 'aircraft icons' in 24Scope's radar settings)
       sectorLines: '#5A5A5A',     // dashed sector lines
       popupRows: 11,              // rows in the menus and value lists before they scroll (the Dutch style uses popupRows)
-      groundTagFontScale: 1.08,   // text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale)
+      groundTagFontScale: 1.0,    // text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale)
       tagScroll: false,           // false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual
       toolColor: '#A0A0A0',       // heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels
       toolDash: [3, 4],
       qdmHold: true,              // QDM as in EuroScope: double-click on the map and keep the button down on the second click, drag, let go = gone
+      qdmKeepKey: 'altKey',       // hold this key while double-clicking for a QDM line that stays: 'altKey' (Alt), 'ctrlKey' or 'shiftKey' (24Scope's own; Shift is often push-to-talk)
       // Departure / arrival list in the VATUK SMR colours (Startup List / Sector Inbound List): black, white header,
       // each column in its own colour. Columns are found by their header text.
       lists: true,
@@ -515,8 +522,11 @@
 
     const vs = a.verticalSpeed || 0;
     used.add('vertical_speed');
-    const ukLevel = (ft) => ft < (V.transitionFt || 3000) ? 'A' + Math.round(ft / 100) : pad(ft / 100, 3);
-    const row2 = [{ ...(take('altitude') || { id: 'altitude' }), text: (vs > 0 ? '↑' : vs < 0 ? '↓' : ' ') + ' ' + ukLevel(a.altitude) }];
+    const ukLevel = (ft) => ft < vatukTL() ? 'A' + Math.round(ft / 100) : pad(ft / 100, 3);
+    // Present level: a climbing aircraft is on standard pressure from the TA, any other one from the TL.
+    const alt = a.altitude || 0;
+    const onStd = alt >= vatukTL() || (vs > 0 && alt >= (V.transitionAlt || 3000));
+    const row2 = [{ ...(take('altitude') || { id: 'altitude' }), text: (vs > 0 ? '↑' : vs < 0 ? '↓' : ' ') + ' ' + (onStd ? pad(alt / 100, 3) : 'A' + Math.round(alt / 100)) }];
     // Requested level (RFL): the cruise level of the flight plan, in orange.
     const rfl = Number(fp.flightlevel || fp.flightLevel || fp.cruisingLevel || 0);
     const rflFt = rfl > 0 ? (rfl < 1000 ? rfl * 100 : rfl) : 0;
@@ -563,6 +573,8 @@
     if (shown(rmk) && !rmk.dim) rows.push([rmk]);
     return { indicators, rows };
   }
+
+  function vatukTL() { return (V.transitionLevel || 40) * 100; }
 
   // vSMR-style ground tag (VATUK default profile): white text on a coloured box.
   //    departure (blue): callsign / type, SID, wake        arrival (red): callsign / stand, type
@@ -862,7 +874,10 @@
     if (VATUK && V.qdmHold) {
       apply('QDM: double-click and hold',
         /(this\['currentVector'\]=\{'startPos':([\w$]+),'endPos':\2,'permanent':([\w$]+)\['shiftKey'\]\});/,
-        (m, set, pos, ev) => `${set},${ev}['shiftKey']||(window.__qdmHold={'m':this,'v':this['currentVector']});`);
+        (m, set, pos, ev) => {
+          const key = JSON.stringify(/^(altKey|ctrlKey|shiftKey|metaKey)$/.test(V.qdmKeepKey) ? V.qdmKeepKey : 'altKey');
+          return `this['currentVector']={'startPos':${pos},'endPos':${pos},'permanent':!!${ev}[${key}]},${ev}[${key}]||(window.__qdmHold={'m':this,'v':this['currentVector']});`;
+        });
     }
 
     // 7) EuroScope-style heading tool (double-click on a blip) and measuring line (double-click on the map):
@@ -1100,7 +1115,7 @@
   // ---------- VATUK NODE: QDM with double-click and hold ----------
   // 24Scope starts its QDM line on the second press of a double-click on the map and lets it follow the mouse.
   // The patch "QDM: double-click and hold" remembers that line; letting go of the left button removes it.
-  // With Shift held 24Scope makes a line that stays (permanent vector); that one is left alone.
+  // With Alt held (setting qdmKeepKey; 24Scope itself uses Shift) the line stays (permanent vector); that one is left alone.
   function setupQdmHold() {
     if (!VATUK || !V.qdmHold || window.__vatukQdmHold) return;
     window.__vatukQdmHold = true;
@@ -1640,7 +1655,15 @@
       if (!label) { label = document.createElement('div'); label.className = 'es-vlabel'; popup.appendChild(label); }
       label.textContent = VALUE_LABEL[m[2]] || m[2];
     }
+    if (m) popup.__esKind = m[2];
     const callsign = popup.__esCallsign || (span ? span.textContent.trim() : '');
+    // VATUK: levels below the transition level as an altitude (030 -> A30), as in the tag. Display only.
+    if (VATUK && /^(CFL|XFL)$/.test(popup.__esKind || '')) {
+      for (const i of listItems) {
+        const t = (i.span ? i.span.textContent : i.text || '').trim();
+        if (/^\d{3}$/.test(t) && Number(t) * 100 < vatukTL() && i.span) i.span.textContent = 'A' + Number(t);
+      }
+    }
     // Scroll arrows: the one before the first value goes above the values, the other one below.
     const first = listItems[0] && listItems[0].b;
     for (const ar of popup.querySelectorAll(':scope > .arrow')) {
