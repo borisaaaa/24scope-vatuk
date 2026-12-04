@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.19
+// @version      1.2.20
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,8 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.20
+// - AHDG list: 360 at the top as well, so you do not have to scroll all the way down for it
 // 1.2.19
 // - Heading lines: the assigned heading as a solid light green line, the heading actually flown as a light grey line with long dashes
 // 1.2.18
@@ -134,6 +136,7 @@
       popupRows: 11,              // rows in the menus and value lists before they scroll (the Dutch style uses popupRows)
       groundTagFontScale: 1.0,    // text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale)
       keepOwnTags: true,          // tags 24Scope hides stay visible for aircraft that are yours or in a handoff
+      headingList360: true,       // AHDG list: 360 at the top as well as at the bottom
       speedPlusMinus: true,       // "-" and "+" behind the speeds in the ASP list: 22- = 220 or less, 22+ = 220 or more (shown on your screen only)
       tagScroll: false,           // false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual
       toolColor: '#A0A0A0',       // heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels
@@ -1722,7 +1725,7 @@
   window.__spdMark = window.__spdMark || new Map();   // callsign -> { v: speed, m: '-' | '+' | '' } (VATUK, local only)
   const VALUE_KIND = /^(.*\S)\s+(CFL|ASP|AHD|ARC|XFL)$/;
   const VALUE_LABEL = { CFL: 'CFL', ASP: 'ASP', AHD: 'AHDG', ARC: 'ARC', XFL: 'XFL' };
-  const isValue = (t) => /^(A\d{2,3}|\d{2,3}|FL\d{2,3}|R\d{1,2})$/.test(t);
+  const isValue = (t) => /^(A\d{2,3}|H?\d{2,3}|FL\d{2,3}|R\d{1,2})$/.test(t);
   function valueList(popup, info) {
     const flag = (el, name, on) => { if (el.hasAttribute(name) !== on) { if (on) el.setAttribute(name, ''); else el.removeAttribute(name); } };
     const span = popup.querySelector(':scope > .title span');
@@ -1773,6 +1776,48 @@
           i.b.addEventListener('pointerdown', note, true);
           i.b.addEventListener('click', note, true);
         }
+      }
+    }
+    // VATUK: 360 at the top of the AHDG list as well, so a north heading is one click away from 005 too.
+    // The extra row scrolls 24Scope's own list to its 360 and clicks that one.
+    if (VATUK && V.headingList360 !== false && (popup.__esKind || '') === 'AHD') {
+      const txt = (b) => (((b.querySelector('span') || b).textContent) || '').trim();
+      const vals = listItems.filter((i) => /^H?\d{3}$/.test(i.text) && !i.b.classList.contains('es-h360'));
+      const has360 = vals.some((i) => /^H?360$/.test(i.text));
+      let top = popup.querySelector(':scope > .es-h360');
+      if (has360 || !vals.length) { if (top) top.remove(); }
+      else {
+        const prefix = /^H/.test(vals[0].text) ? 'H' : '';
+        if (!top) {
+          top = document.createElement('button');
+          top.type = 'button';
+          top.className = 'item es-h360';
+          top.innerHTML = '<span></span>';
+          top.addEventListener('pointerdown', (e) => e.stopPropagation());
+          top.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const find = () => [...popup.querySelectorAll('button.item:not(.pinned):not(.es-h360)')].find((b) => /^H?360$/.test(txt(b)));
+            const press = (el) => { for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window })); el.click(); };
+            const seek = (dir, n) => {
+              const it = find();
+              if (it) { press(it); return; }
+              const ar = popup.querySelector(dir === 'down' ? '.arrow[data-es-down]' : '.arrow[data-es-up]');
+              if (!ar || n > 80) { if (dir === 'down') seek('up', 0); return; }
+              const before = popup.querySelector('button.item:not(.pinned):not(.es-h360)');
+              const firstText = before ? txt(before) : '';
+              press(ar);
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                const now = popup.querySelector('button.item:not(.pinned):not(.es-h360)');
+                if (now && txt(now) === firstText && n > 2) { if (dir === 'down') seek('up', 0); return; }   // that way is at its end
+                seek(dir, n + 1);
+              }));
+            };
+            seek('down', 0);
+          });
+        }
+        const ts = top.querySelector('span');
+        if (ts.textContent !== prefix + '360') ts.textContent = prefix + '360';   // only when different: no endless DOM updates
+        if (vals[0].b.previousElementSibling !== top) vals[0].b.insertAdjacentElement('beforebegin', top);
       }
     }
     // VATUK: levels below the transition level as an altitude (030 -> A30), as in the tag. Display only.

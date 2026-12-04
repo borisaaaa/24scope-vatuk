@@ -5,12 +5,16 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.19**
+Current version: **1.2.20**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.20**
+
+- AHDG list: 360 at the top as well, so you do not have to scroll all the way down for it
+
 **1.2.19**
 
 - Heading lines: the assigned heading as a solid light green line, the heading actually flown as a light grey line with long dashes
@@ -26,10 +30,6 @@ Current version: **1.2.19**
 **1.2.16**
 
 - History trail: each stroke follows the track of the aircraft (45 degrees off it), instead of always the same slant on the screen
-
-**1.2.15**
-
-- The scratchpad no longer shows twice in the hovered tag (24Scope has it in a second item as well)
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -153,6 +153,7 @@ The colours and options of the VATUK style are in the `vatuk: {` part of the set
 | `popupRows` | `11` | rows in the menus and value lists before they scroll (the Dutch style uses popupRows) |
 | `groundTagFontScale` | `1.0` | text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale) |
 | `keepOwnTags` | `true` | tags 24Scope hides stay visible for aircraft that are yours or in a handoff |
+| `headingList360` | `true` | AHDG list: 360 at the top as well as at the bottom |
 | `speedPlusMinus` | `true` | "-" and "+" behind the speeds in the ASP list: 22- = 220 or less, 22+ = 220 or more (shown on your screen only) |
 | `tagScroll` | `false` | false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual |
 | `toolColor` | `'#A0A0A0'` | heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels |
