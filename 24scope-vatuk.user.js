@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.15
+// @version      1.2.16
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,8 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.16
+// - History trail: each stroke follows the track of the aircraft (45 degrees off it), instead of always the same slant on the screen
 // 1.2.15
 // - The scratchpad no longer shows twice in the hovered tag (24Scope has it in a second item as well)
 // 1.2.14
@@ -1100,7 +1102,17 @@
       ctx.save();
       ctx.strokeStyle = trail; ctx.lineWidth = 1; ctx.setLineDash([]);
       begin.call(ctx);
-      for (const [x, y] of dots) { ctx.moveTo(x - 2, y + 2); ctx.lineTo(x + 2, y - 2); }
+      // Each stroke lies 45 degrees off the track (taken from the neighbouring dots), so it is always the
+      // same diagonal seen from the aircraft, whatever its direction. A lone dot gets a plain "/".
+      const L = 2.8, c = Math.SQRT1_2;
+      dots.forEach(([x, y], i) => {
+        const o = dots[i + 1] || dots[i - 1];
+        let ux = 1, uy = 0;
+        if (o) { const dx = o[0] - x, dy = o[1] - y, d = Math.hypot(dx, dy); if (d > 0.01) { ux = dx / d; uy = dy / d; } if (!dots[i + 1]) { ux = -ux; uy = -uy; } }
+        // rotate the track direction by -45 degrees on the screen
+        const sx = (ux + uy) * c * L, sy = (uy - ux) * c * L;
+        ctx.moveTo(x - sx, y - sy); ctx.lineTo(x + sx, y + sy);
+      });
       stroke.call(ctx);
       ctx.restore();
       begin.call(ctx);

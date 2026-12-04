@@ -5,12 +5,16 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.15**
+Current version: **1.2.16**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.16**
+
+- History trail: each stroke follows the track of the aircraft (45 degrees off it), instead of always the same slant on the screen
+
 **1.2.15**
 
 - The scratchpad no longer shows twice in the hovered tag (24Scope has it in a second item as well)
@@ -26,10 +30,6 @@ Current version: **1.2.15**
 **1.2.12**
 
 - The remark was shown twice in the hovered tag; now only on its own line
-
-**1.2.11**
-
-- Ground tags: departures show callsign and type; arrivals callsign, stand (STD while none is set) and type
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
