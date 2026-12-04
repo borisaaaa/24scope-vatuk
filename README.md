@@ -5,15 +5,19 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.18**
+Current version: **1.2.19**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.19**
+
+- Heading lines: the assigned heading as a solid light green line, the heading actually flown as a light grey line with long dashes
+
 **1.2.18**
 
-- Heading line (hold the AHDG field): light grey with long dashes, as in NODE; the heading actually flown as small dots
+- Heading line (hold the AHDG field) in the NODE style
 
 **1.2.17**
 
@@ -26,10 +30,6 @@ Current version: **1.2.18**
 **1.2.15**
 
 - The scratchpad no longer shows twice in the hovered tag (24Scope has it in a second item as well)
-
-**1.2.14**
-
-- ASP list as in EuroScope: the - on the left of each speed and the + on the right
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -141,8 +141,9 @@ The colours and options of the VATUK style are in the `vatuk: {` part of the set
 | `blip` | `'#FFFFFF'` | filled position symbol of the other aircraft, and of any aircraft whose tag is under the cursor |
 | `trail` | `'#E8A300'` | history trail (short diagonal strokes) |
 | `trailStrokeLength` | `4` | length of each trail stroke in pixels; shorter = more space between them |
-| `headingLineColor` | `'#E6E6E6'` | hold the AHDG field: the assigned heading as a light grey line with long dashes (the heading flown: small dots) |
-| `headingLineDash` | `[11, 6]` |  |
+| `headingLineColor` | `'#B8E6C8'` | hold the AHDG field: the assigned heading as a solid light green line |
+| `headingFlownColor` | `'#E6E6E6'` | ... and the heading actually flown as a light grey line with long dashes |
+| `headingFlownDash` | `[11, 6]` |  |
 | `speedInTens` | `false` | ground speed as G253 (NODE); true = G25 (tens of knots) |
 | `groundDepBg` | `'#2832C8'` | vSMR: departures on the ground, white text on blue |
 | `groundArrBg` | `'#5A3420'` | vSMR: arrivals on the ground, white text on orange-brown |

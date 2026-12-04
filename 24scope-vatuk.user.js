@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.18
+// @version      1.2.19
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,8 +17,10 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.19
+// - Heading lines: the assigned heading as a solid light green line, the heading actually flown as a light grey line with long dashes
 // 1.2.18
-// - Heading line (hold the AHDG field): light grey with long dashes, as in NODE; the heading actually flown as small dots
+// - Heading line (hold the AHDG field) in the NODE style
 // 1.2.17
 // - Shorter trail strokes, so there is more space between them (setting trailStrokeLength)
 // 1.2.16
@@ -120,8 +122,9 @@
       blip: '#FFFFFF',            // filled position symbol of the other aircraft, and of any aircraft whose tag is under the cursor
       trail: '#E8A300',           // history trail (short diagonal strokes)
       trailStrokeLength: 4,       // length of each trail stroke in pixels; shorter = more space between them
-      headingLineColor: '#E6E6E6', // hold the AHDG field: the assigned heading as a light grey line with long dashes (the heading flown: small dots)
-      headingLineDash: [11, 6],
+      headingLineColor: '#B8E6C8', // hold the AHDG field: the assigned heading as a solid light green line
+      headingFlownColor: '#E6E6E6', // ... and the heading actually flown as a light grey line with long dashes
+      headingFlownDash: [11, 6],
       speedInTens: false,         // ground speed as G253 (NODE); true = G25 (tens of knots)
       groundDepBg: '#2832C8',     // vSMR: departures on the ground, white text on blue
       groundArrBg: '#5A3420',     // vSMR: arrivals on the ground, white text on orange-brown
@@ -996,10 +999,10 @@
             `if(window.__hdgHold&&window.__hdgHold['playername']===${tag}['aircraft']['playername']&&${tag}['aircraft']['controllerData']['assignedHeading']>0){try{` +
             `let __a=${tag}['aircraft'],__p=${vVar}(__a['position']),__ap=__a['controllerData']['assignedHeading'],__hd=__a['heading'];` +
             `${ctx}['save'](),${ctx}['strokeStyle']=${colExpr};` +
-            `let __ln=function(__h,__dash,__w){${ctx}['beginPath'](),${ctx}['setLineDash'](__dash),${ctx}['lineWidth']=__w;` +
+            `let __ln=function(__h,__dash,__w,__c){${ctx}['beginPath'](),${ctx}['setLineDash'](__dash),${ctx}['lineWidth']=__w;if(__c)${ctx}['strokeStyle']=__c;` +
             `let __r=(__h-0x5a)*Math.PI/0xb4,__len=0x1388;${ctx}['moveTo'](__p['x'],__p['y']),${ctx}['lineTo'](__p['x']+Math.cos(__r)*__len,__p['y']+Math.sin(__r)*__len),${ctx}['stroke']();};` +
-            `__ln(__ap,${JSON.stringify(VATUK ? (V.headingLineDash || [11, 6]) : [])},${JSON.stringify(SETTINGS.headingHoldAssignedWidth || 1.5)});` +
-            `if(Math.abs((((__hd-__ap)%0x168)+0x21c)%0x168-0xb4)>${JSON.stringify(SETTINGS.headingHoldTolerance == null ? 5 : SETTINGS.headingHoldTolerance)})__ln(__hd,${JSON.stringify(VATUK ? [2, 4] : [6, 4])},0x1);` +
+            `__ln(__ap,[],${JSON.stringify(SETTINGS.headingHoldAssignedWidth || 1.5)});` +
+            `if(Math.abs((((__hd-__ap)%0x168)+0x21c)%0x168-0xb4)>${JSON.stringify(SETTINGS.headingHoldTolerance == null ? 5 : SETTINGS.headingHoldTolerance)})__ln(__hd,${JSON.stringify(VATUK ? (V.headingFlownDash || [11, 6]) : [6, 4])},${VATUK ? 1.5 : 1}${VATUK && V.headingFlownColor ? ',' + JSON.stringify(V.headingFlownColor) : ''});` +
             `${ctx}['restore']();}catch(__e){}}`);
       } else {
         report.push('FAILED heading-hold draw (screen helper not found)');
