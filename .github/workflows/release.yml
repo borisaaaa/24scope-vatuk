@@ -7,8 +7,9 @@
 #   1. copies a versioned upload over the fixed file and removes the versioned one;
 #   2. rewrites the marked parts of README.md from the script: the version, the settings table
 #      (from the SETTINGS block and its vatuk part), the latest changes (from the Changelog block) and the install
-#      links, which get the version behind them so they never serve an old cached copy;
-#   3. creates a release for the version, with the changes of that version as its notes,
+#      links, which point at the copy attached to the newest release (always the newest version at once);
+#   3. creates a release for the version (the script attached under its versioned and its fixed name),
+#      with the changes of that version as its notes,
 #      unless that release already exists.
 name: Release
 
@@ -110,10 +111,10 @@ jobs:
           put("settings", settings)
           put("vatuk-settings", vsettings)
           put("changelog", changes or "No changes listed.")
-          # Install links: a "?v=<version>" behind the address gives every version its own address, so nobody
-          # gets an old copy that GitHub or the browser still keeps (the plain address is cached for 5 minutes).
-          readme = re.sub(r"https://raw\.githubusercontent\.com/borisaaaa/24scope-vatuk/main/24scope-vatuk\.user\.js(\?v=[\w.\-]*)?",
-                          "https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=" + version, readme)
+          # Install links: the copy attached to the newest release. That address always gives the newest version
+          # at once (the raw file address is cached by GitHub for 5 minutes).
+          latest = "https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js"
+          readme = re.sub(r"https://raw\.githubusercontent\.com/borisaaaa/24scope-vatuk/main/24scope-vatuk\.user\.js(\?v=[\w.\-]*)?", latest, readme)
           open(README, "w", encoding="utf-8").write(readme)
           print("README updated for", version)
           PY
@@ -139,8 +140,12 @@ jobs:
           VERSION=$(grep -m1 -E '^// @version' 24scope-vatuk.user.js | awk '{print $3}')
           if [ -z "$VERSION" ]; then echo "No @version line found"; exit 1; fi
           TAG="v$VERSION"
+          mkdir -p fixed-asset && cp 24scope-vatuk.user.js fixed-asset/24scope-vatuk.user.js
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists, nothing to do."
+            # The release exists already: make sure the script is attached under the fixed name (the README's
+            # install link needs it), then stop.
+            gh release upload "$TAG" "fixed-asset/24scope-vatuk.user.js" --clobber
+            echo "Release $TAG already exists; the script under its fixed name is attached."
             exit 0
           fi
           ASSET="24scope VATUK v$VERSION.user.js"
@@ -156,7 +161,9 @@ jobs:
             echo
             echo "Found a bug? Contact @boris020."
           } > notes_full.md
-          gh release create "$TAG" "$ASSET" \
+          # Also under the fixed name: the install link in the README points at the newest release's copy of
+          # this file (releases/latest/download/...), which is there as soon as the release exists.
+          gh release create "$TAG" "$ASSET" "fixed-asset/24scope-vatuk.user.js" \
             --target "$(git rev-parse HEAD)" \
             --title "24scope VATUK v$VERSION" \
             --notes-file notes_full.md
