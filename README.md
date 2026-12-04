@@ -5,12 +5,16 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.7**
+Current version: **1.2.8**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.8**
+
+- Direct-to fix in the tag: always the fix 24Scope itself shows, hovered or not (no more switching between your fix and another controller's)
+
 **1.2.7**
 
 - A QDM line that stays is now made with Alt + double-click instead of Shift, so push-to-talk on Shift does not leave lines behind (setting qdmKeepKey)
@@ -29,10 +33,6 @@ Current version: **1.2.7**
 
 - Scrolling over a tag no longer changes the cleared level (setting tagScroll)
 - Ground tag text 1.08 times the tag font size (was 1.15)
-
-**1.2.3**
-
-- Position symbol: green when you have the aircraft, yellow in your airspace, white outside it, and white while its tag is under the cursor
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).

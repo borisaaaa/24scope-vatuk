@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.7
+// @version      1.2.8
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,8 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.8
+// - Direct-to fix in the tag: always the fix 24Scope itself shows, hovered or not (no more switching between your fix and another controller's)
 // 1.2.7
 // - A QDM line that stays is now made with Alt + double-click instead of Shift, so push-to-talk on Shift does not leave lines behind (setting qdmKeepKey)
 // 1.2.6
@@ -551,11 +553,21 @@
     if (cd.clearedForIls) row4.push({ ...(cfl || { id: 'cleared_altitude' }), text: (window.__caVa && window.__caVa.get(callsignOf(a))) || 'CA', color: undefined, dim: false });
     else if (cd.assignedAltitude > 0) row4.push({ ...(cfl || { id: 'cleared_altitude' }), text: ukLevel(cd.assignedAltitude), color: undefined, dim: false });
     else if (detail) row4.push({ id: 'cleared_altitude', text: 'CFL' });
+    // Heading / direct-to: 24Scope's own item text is the one to trust (hovered or not), so the tag never
+    // switches between two different fixes. While 24Scope leaves that item empty, the last fix it showed
+    // for this aircraft is used, then the assigned direct, then AHDG while hovered.
     let hdg = take('assigned_heading');
-    if (!shown(hdg) || hdg.dim) {
-      const t = cd.assignedHeading > 0 ? 'H' + pad(cd.assignedHeading, 3) : (cd.assignedDirect || (detail ? 'AHDG' : ''));
-      hdg = { id: 'assigned_heading', text: t };
-    } else if (cd.assignedHeading > 0) hdg = { ...hdg, text: 'H' + pad(cd.assignedHeading, 3) };
+    const nativeText = shown(hdg) ? String(hdg.text).trim() : '';
+    const placeholder = !nativeText || /^A?HDG$/i.test(nativeText) || (hdg && hdg.dim && !/^[A-Z]{2,5}\d?[A-Z]?$/.test(nativeText));
+    if (cd.assignedHeading > 0) hdg = { ...(hdg || { id: 'assigned_heading' }), text: 'H' + pad(cd.assignedHeading, 3), dim: false };
+    else if (!placeholder) {
+      lastDirect.set(a.playername, { text: nativeText, cd: cd.assignedDirect || '' });
+      hdg = { ...hdg, text: nativeText, dim: false };
+    } else {
+      const last = lastDirect.get(a.playername);
+      const t = (last && last.cd === (cd.assignedDirect || '') ? last.text : '') || cd.assignedDirect || (detail ? 'AHDG' : '');
+      hdg = { ...(hdg || { id: 'assigned_heading' }), id: 'assigned_heading', text: t, dim: false };
+    }
     if (hdg.text) row4.push(hdg);
     const asp = take('assigned_speed');
     if (cd.assignedSpeed > 0) row4.push({ ...(asp || { id: 'assigned_speed' }), text: pad(cd.assignedSpeed / 10, 2), dim: false });
@@ -574,6 +586,7 @@
     return { indicators, rows };
   }
 
+  const lastDirect = new Map();   // playername -> last direct-to fix 24Scope showed in its own tag item
   function vatukTL() { return (V.transitionLevel || 40) * 100; }
 
   // vSMR-style ground tag (VATUK default profile): white text on a coloured box.
