@@ -2,15 +2,20 @@
 
 A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) look like the VATSIM UK NODE profile in EuroScope.
 
-**[Install the script](https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=1.2.3)** (you need Tampermonkey first, see below)
+**[Install the script](https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=1.2.4)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.3**
+Current version: **1.2.4**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.4**
+
+- Scrolling over a tag no longer changes the cleared level (setting tagScroll)
+- Ground tag text 1.08 times the tag font size (was 1.15)
+
 **1.2.3**
 
 - Position symbol: green when you have the aircraft, yellow in your airspace, white outside it, and white while its tag is under the cursor
@@ -27,10 +32,6 @@ Current version: **1.2.3**
 **1.2.0**
 
 - QDM as in EuroScope: double-click on the map and keep the button down on the second click, drag, let go and the line is gone
-
-**1.1.10**
-
-- QDM tool: the arrowheads at the ends follow the direction of the line
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -69,7 +70,7 @@ There is also a [Dutch vACC version](https://github.com/borisaaaa/24scope-dutch-
 
 1. Install Tampermonkey from https://www.tampermonkey.net or from the extension store of your browser.
 2. Chrome and Edge only: allow Tampermonkey to run scripts. Open the extensions page (`chrome://extensions` or `edge://extensions`), open the details of Tampermonkey and switch on **Allow user scripts**. If you do not see that switch, switch on **Developer mode** at the top of the extensions page instead. Without this step the script is installed but never runs.
-3. Click **[Install the script](https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=1.2.3)**. Tampermonkey opens a page with the script name and version.
+3. Click **[Install the script](https://raw.githubusercontent.com/borisaaaa/24scope-vatuk/main/24scope-vatuk.user.js?v=1.2.4)**. Tampermonkey opens a page with the script name and version.
 4. Click **Install**.
 5. Open https://24scope.zedruc.net, or reload the tab if it was already open.
 
@@ -147,6 +148,8 @@ The colours and options of the VATUK style are in the `vatuk: {` part of the set
 | `groundIcon` | `'#FFF249'` | vSMR: yellow aircraft icons on the ground (turn on 'aircraft icons' in 24Scope's radar settings) |
 | `sectorLines` | `'#5A5A5A'` | dashed sector lines |
 | `popupRows` | `11` | rows in the menus and value lists before they scroll (the Dutch style uses popupRows) |
+| `groundTagFontScale` | `1.08` | text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale) |
+| `tagScroll` | `false` | false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual |
 | `toolColor` | `'#A0A0A0'` | heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels |
 | `toolDash` | `[3, 4]` |  |
 | `qdmHold` | `true` | QDM as in EuroScope: double-click on the map and keep the button down on the second click, drag, let go = gone |

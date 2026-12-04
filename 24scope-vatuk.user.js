@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         24Scope – VATUK NODE style
 // @namespace    https://24scope.zedruc.net/vatuk
-// @version      1.2.3
+// @version      1.2.4
 // @description  Makes 24Scope look like the VATSIM UK NODE (EuroScope) profile: NODE tags, filled position symbol with the NODE history trail, vSMR ground tags, NODE value lists and colour theme.
 // @author       boris020
 // @homepageURL  https://github.com/borisaaaa/24scope-vatuk
@@ -17,6 +17,9 @@
 // The release notes and the "Latest changes" part of the README are taken from this block.
 // Newest version first; one "// - ..." line per change.
 //
+// 1.2.4
+// - Scrolling over a tag no longer changes the cleared level (setting tagScroll)
+// - Ground tag text 1.08 times the tag font size (was 1.15)
 // 1.2.3
 // - Position symbol: green when you have the aircraft, yellow in your airspace, white outside it, and white while its tag is under the cursor
 // 1.2.2
@@ -91,6 +94,8 @@
       groundIcon: '#FFF249',      // vSMR: yellow aircraft icons on the ground (turn on 'aircraft icons' in 24Scope's radar settings)
       sectorLines: '#5A5A5A',     // dashed sector lines
       popupRows: 11,              // rows in the menus and value lists before they scroll (the Dutch style uses popupRows)
+      groundTagFontScale: 1.08,   // text of ground tags this many times the tag font size (the Dutch style uses groundTagFontScale)
+      tagScroll: false,           // false: scrolling over a tag does not change the cleared level (or the speed); the mouse wheel zooms the map as usual
       toolColor: '#A0A0A0',       // heading / QDM tool: the same tool as in the Dutch style, but a grey dashed line and grey labels
       toolDash: [3, 4],
       qdmHold: true,              // QDM as in EuroScope: double-click on the map and keep the button down on the second click, drag, let go = gone
@@ -183,6 +188,7 @@
   if (VATUK) {
     SETTINGS.groundIconColor = V.groundIcon || SETTINGS.groundIconColor;
     if (V.popupRows) SETTINGS.popupRows = V.popupRows;
+    if (V.groundTagFontScale) SETTINGS.groundTagFontScale = V.groundTagFontScale;
     if (SETTINGS.headingTool && V.toolColor) SETTINGS.headingTool = { ...SETTINGS.headingTool, color: V.toolColor, qdmColor: V.toolColor };
     if (SETTINGS.sectorLines && V.sectorLines) SETTINGS.sectorLines = { ...SETTINGS.sectorLines, color: V.sectorLines };
   }
@@ -696,7 +702,10 @@
         /(case'vertical_speed':return ([\w$]+)\['isOnGround'\]\|\|)!\2\['tag'\]\['isAssumedByMe'\]\(\)\?/,
         (m, head, ac) => `${head}!(${ac}['tag']['isAssumedByMe']()||${PV(ac)})?`);
       // Scroll over a preview-assumed tag = change the level (hold the right button: the speed).
-      apply('preview scroll',
+      if (VATUK && V.tagScroll === false) apply('scroll over a tag: off',
+        /([\w$]+\([\w$]+\['value'\]\?\?''\))\|\|!([\w$]+)\['tag'\]\['isAssumedByMe'\]\(\)\)return!0x1;/,
+        () => `!0x0)return!0x1;`);
+      else apply('preview scroll',
         /([\w$]+\([\w$]+\['value'\]\?\?''\))\|\|!([\w$]+)\['tag'\]\['isAssumedByMe'\]\(\)\)return!0x1;/,
         (m, obs, ac) => `!(!${obs}&&${ac}['tag']['isAssumedByMe']()||${PV(ac)}))return!0x1;`);
       // For a preview-assumed aircraft (observer only), apply the picked value LOCALLY and return before any
