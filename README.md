@@ -5,12 +5,20 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.20**
+Current version: **1.2.22**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.22**
+
+- Aircraft menu: Free is the first item under More
+
+**1.2.21**
+
+- Aircraft menu: a "Free" item under More, which does the same as Release
+
 **1.2.20**
 
 - AHDG list: 360 at the top as well, so you do not have to scroll all the way down for it
@@ -22,14 +30,6 @@ Current version: **1.2.20**
 **1.2.18**
 
 - Heading line (hold the AHDG field) in the NODE style
-
-**1.2.17**
-
-- Shorter trail strokes, so there is more space between them (setting trailStrokeLength)
-
-**1.2.16**
-
-- History trail: each stroke follows the track of the aircraft (45 degrees off it), instead of always the same slant on the screen
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -172,6 +172,7 @@ The general settings, shared with the Dutch vACC version:
 | --- | --- | --- |
 | `tagStyle` | `EDITION` | the tag layout: 'dutch' (Dutch vACC EuroScope), 'vatuk' (VATSIM UK NODE) or null (24Scope's own layout) |
 | `vatuk` | `(several values, see the script)` | VATUK NODE style (tagStyle 'vatuk'): colours of the tags, the radar symbol, the history trail and the vSMR-style ground tags. |
+| `vatger` | `(several values, see the script)` | VATGER Langen Radar style (tagStyle 'vatger', TopSky COOPANS): light grey radar, tags coloured by state. |
 | `assumedColor` | `'#ACE8C0'` | tags you have assumed (inside your FIR); null keeps the 24Scope colour |
 | `unassumedInFirColor` | `'#FFFFFF'` | tags inside your FIR that you have not assumed; outside your FIR keeps the 24Scope green |
 | `sectorItemColor` | `'#E8E8E8'` | white next-sector / frequency item on line 1 |
@@ -193,7 +194,8 @@ The general settings, shared with the Dutch vACC version:
 | `selectThemeOnce` | `true` | switch to that theme the first time (you can change it again in 24Scope) |
 | `euroscopeWindows` | `true` | EuroScope-style list windows, and the tag lists / menus in the TopSky colours |
 | `callsignMenuRightClickOnly` | `true` | the aircraft menu opens with a RIGHT click on the callsign only; a left-click does nothing, so double-clicking a ground callsign just expands the tag |
-| `callsignMenuMore` | `true` | aircraft menu (right-click the callsign) as in EuroScope: the main actions, then a "More" row that opens the rest when you hover it |
+| `callsignMenuMore` | `true` |  |
+| `menuFree` | `true` | a "Free" item under More in the aircraft menu: does the same as Release       // aircraft menu (right-click the callsign) as in EuroScope: the main actions, then a "More" row that opens the rest when you hover it |
 | `callsignMenuMoreItems` | `['STAR', 'XFL', 'ARC', 'Status', 'Stand', 'Runway', 'SID', 'Scratchpad', 'Flight plan']` | Items of the aircraft menu that go under "More" (24Scope's own labels); everything else stays on top. |
 | `callsignMenuLabels` | `{ 'Scratchpad': 'RMK', 'Flight plan': 'FPL', 'Mark': 'Highlight', 'Unmark': 'Highlight' }` | Shorter EuroScope names for some items (24Scope label -> shown label). |
 | `remarkDot` | `true` | show a remark with a leading dot (.B35) instead of 24Scope's slash (/B35), in the tags and in the lists |
