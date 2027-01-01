@@ -5,12 +5,21 @@ A userscript by **boris020** that makes [24Scope](https://24scope.zedruc.net) lo
 **[Install the script](https://github.com/borisaaaa/24scope-vatuk/releases/latest/download/24scope-vatuk.user.js)** (you need Tampermonkey first, see below)
 
 <!-- auto:version -->
-Current version: **1.2.26**
+Current version: **1.2.28**
 <!-- /auto:version -->
 
 ## Latest changes
 
 <!-- auto:changelog -->
+**1.2.28**
+
+- Works again with the new 24Scope build: the site is now split into several files, and every one of them is patched
+- Tag box, ground tags, sector lines, heading tool and heading lines fitted to the changed drawing code of 24Scope
+
+**1.2.27**
+
+- Flown-heading line (hold AHDG): the heading actually flown is now a cyan dashed line with long dashes
+
 **1.2.26**
 
 - Own font: no longer squeezed too narrow (customFontWidth 1.0 by default), so a real EuroScope font keeps its own width. Lower customFontWidth to narrow a wide font again
@@ -22,14 +31,6 @@ Current version: **1.2.26**
 **1.2.24**
 
 - Stand: as observer only one save is attempted, so there is no stack of "Observers cannot make changes" messages
-
-**1.2.23**
-
-- Departure list: the stand of a departure standing still on the ground is filled in from 24Scope's airport map
-
-**1.2.22**
-
-- Aircraft menu: Free is the first item under More
 <!-- /auto:changelog -->
 
 Older versions are listed under [Releases](https://github.com/borisaaaa/24scope-vatuk/releases).
@@ -225,6 +226,10 @@ The general settings, shared with the Dutch vACC version:
 | `headingHoldColor` | `null` | colour of that line; null = the same green as the radar track lines |
 | `headingHoldAssignedWidth` | `1.5` | thickness of the solid assigned-heading (AHDG) line |
 | `headingHoldTolerance` | `5` | degrees: hide the dashed flown-heading line once it is this close to the assigned heading |
+| `headingAssignedColor` | `'#19E6E6'` | Dutch vACC: colour of the solid assigned-heading (AHDG) line (cyan, as on the radar picture). VATUK and VATGER keep their own assigned colour |
+| `headingFlownColor` | `'#19E6E6'` | the heading actually flown: colour of its dashed line, used in every edition (cyan) |
+| `headingFlownDash` | `[14, 7]` | dash pattern of that flown-heading line: long dashes with a short gap |
+| `headingFlownWidth` | `1.5` | thickness of the flown-heading dashed line |
 | `valueListRightClickOnly` | `true` | the CFL / ASP / AHD / ARC / XFL lists open with the RIGHT mouse button only; a left-click on those items does nothing (dragging the heading for a vector still works) |
 | `previewAssume` | `true` | observer-only VISUAL preview: right-click the callsign and pick Assume (or hover the tag and press A / Tab) to show its tag as assumed, and Release to undo. Sends nothing to the server. |
 | `observerMenus` | `true` | show the right-click aircraft menu (assume / vector / direct-to ...) even as observer; its Assume drives the preview, nothing is sent to the server. |
